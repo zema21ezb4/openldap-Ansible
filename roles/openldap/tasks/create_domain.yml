@@ -1,0 +1,62 @@
+- name: Prepare domain variables
+  set_fact:
+    domain_dn: "{{ domain.split('.') | map('regex_replace', '^(.*)$', 'dc=\\1') | join(',') }}"
+    domain_dir: "/var/lib/ldap/{{ domain | replace('.', '_') }}"
+
+- name: Create database directory
+  file:
+    path: "{{ domain_dir }}"
+    state: directory
+    owner: openldap
+    group: openldap
+    mode: 0700
+
+- name: Generate backend configuration LDIF
+  template:
+    src: backend.ldif.j2
+    dest: /tmp/backend.ldif
+    mode: 0600
+
+- name: Load backend configuration
+  command: ldapadd -Y EXTERNAL -H ldapi:/// -f /tmp/backend.ldif
+  register: backend_result
+  changed_when: backend_result.rc == 0
+  failed_when: backend_result.rc != 0
+
+- name: Create root domain entry
+  community.general.ldap_entry:
+    dn: "{{ domain_dn }}"
+    objectClass: ['top', 'domain']
+    attributes:
+      dc: "{{ domain.split('.')[0] }}"
+
+- name: Create admin user
+  community.general.ldap_entry:
+    dn: "cn=admin,{{ domain_dn }}"
+    objectClass: ['organizationalRole', 'simpleSecurityObject']
+    attributes:
+      cn: "admin"
+      userPassword: "{{ admin_password }}"
+      description: "Directory Administrator"
+
+- name: Create users OU
+  community.general.ldap_entry:
+    dn: "ou=users,{{ domain_dn }}"
+    objectClass: ['organizationalUnit']
+    attributes:
+      ou: "users"
+
+- name: Create groups OU
+  community.general.ldap_entry:
+    dn: "ou=groups,{{ domain_dn }}"
+    objectClass: ['organizationalUnit']
+    attributes:
+      ou: "groups"
+
+- name: Create organization entry
+  community.general.ldap_entry:
+    dn: "o={{ organization }},{{ domain_dn }}"
+    objectClass: ['top', 'organization']
+    attributes:
+      o: "{{ organization }}"
+      description: "Main organization"

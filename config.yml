@@ -1,0 +1,14 @@
+domain: "test.com"
+organization: "Organization"
+root_password: "root"  # change_passwd.yml
+admin_password: "password"
+users:
+  - username: user1
+    password: pass1
+  - username: user2
+    password: pass2
+ldap_groups:
+  - name: "admins"
+    description: "Admin group"
+  - name: "users"
+    description: "Users group"

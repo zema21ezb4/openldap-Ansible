@@ -1,0 +1,28 @@
+---
+# defaults file for openldap
+
+# change_passwd
+config_dn_root: "olcDatabase={0}config,cn=config"
+
+# create_group
+group_name: ""
+group_description: "Description."
+member_dn: ""
+
+# create_user
+user_uid: ""
+user_password: ""
+
+# install debian
+ldap_packages:
+  - slapd
+  - ldap-utils
+  - python3-ldap
+
+ldap_service: slapd
+ldap_service_state: started
+ldap_service_enabled: yes
+
+
+# all
+domain: ""

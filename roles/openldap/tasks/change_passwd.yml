@@ -1,0 +1,10 @@
+- name: Generate password hash
+  command: "slappasswd -s '{{ root_password }}'"
+  register: pwd_hash
+
+- name: Update olcRootPW in LDAP configuration
+  community.general.ldap_attrs:
+    dn: "{{ config_dn_root }}"
+    state: exact
+    attributes:
+      olcRootPW: "{{ pwd_hash.stdout }}"

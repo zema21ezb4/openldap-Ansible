@@ -1,0 +1,44 @@
+- name: Configure OpenLDAP in steps
+  hosts: ldap_servers
+  become: yes
+  vars_files:
+    - config.yml
+
+  tasks:
+    - name: Include installation tasks
+      include_role:
+        name: openldap
+        tasks_from: install_debian.yml
+
+    - name: Change password
+      include_role:
+        name: openldap
+        tasks_from: change_passwd.yml
+
+    - name: Install domain
+      include_role:
+        name: openldap
+        tasks_from: create_domain.yml
+    
+    - name: Create users
+      include_role:
+        name: openldap
+        tasks_from: create_user.yml
+      loop: "{{ users }}"
+      loop_control:
+        loop_var: user
+      vars:
+        user_uid: "{{ user.username }}"
+        user_password: "{{ user.password }}"
+    
+    - name: Create LDAP groups
+      include_role:
+        name: openldap
+        tasks_from: create_group.yml
+      loop: "{{ ldap_groups }}"
+      loop_control:
+        loop_var: group
+      vars:
+        group_name: "{{ group.name }}"
+        group_description: "{{ group.description }}"
+        

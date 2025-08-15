@@ -1,0 +1,10 @@
+- name: Install OpenLDAP packages
+  package:
+    name: "{{ ldap_packages }}"
+    state: present
+
+- name: Ensure OpenLDAP service is running and enabled
+  service:
+    name: "{{ ldap_service }}"
+    state: "{{ ldap_service_state }}"
+    enabled: "{{ ldap_service_enabled }}"

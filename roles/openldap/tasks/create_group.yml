@@ -1,0 +1,27 @@
+- name: Generate domain
+  set_fact:
+    domain_dn: "{{ domain.split('.') | map('regex_replace', '^(.*)$', 'dc=\\1') | join(',') }}"
+
+- name: Generate group
+  set_fact:
+    group_dn: "cn={{ group_name }},ou=groups,{{ domain_dn }}"
+
+- name: Set default member to admin
+  set_fact:
+    member_dn: "{{ member_dn | default('cn=admin,' + domain_dn) }}"
+
+- name: Ensure groups OU exists
+  community.general.ldap_entry:
+    dn: "ou=groups,{{ domain_dn }}"
+    objectClass: ['organizationalUnit']
+    attributes:
+      ou: "groups"
+
+- name: Add LDAP group
+  community.general.ldap_entry:
+    dn: "{{ group_dn }}"
+    objectClass: ['top', 'groupOfNames']
+    attributes:
+      cn: "{{ group_name }}"
+      description: "{{ group_description }}"
+      member: "{{ member_dn }}"

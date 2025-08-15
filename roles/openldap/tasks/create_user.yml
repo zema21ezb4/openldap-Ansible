@@ -1,0 +1,16 @@
+- name: Generate domain DN
+  set_fact:
+    domain_dn: "{{ domain.split('.') | map('regex_replace', '^(.*)$', 'dc=\\1') | join(',') }}"
+
+- name: Generate password hash
+  command: "slappasswd -s '{{ user_password }}'"
+  register: password_hash
+  no_log: true
+
+- name: Add user to LDAP
+  community.general.ldap_entry:
+    dn: "uid={{ user_uid }},ou=users,{{ domain_dn }}"
+    objectClass: [top, account, simpleSecurityObject]
+    attributes:
+      uid: "{{ user_uid }}"
+      userPassword: "{{ password_hash.stdout }}"

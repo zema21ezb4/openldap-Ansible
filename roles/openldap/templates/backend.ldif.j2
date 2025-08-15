@@ -1,0 +1,9 @@
+dn: olcDatabase=mdb,cn=config
+objectClass: olcDatabaseConfig
+objectClass: olcMdbConfig
+olcDatabase: mdb
+olcSuffix: {{ domain_dn }}
+olcDbDirectory: {{ domain_dir }}
+olcRootDN: cn=admin,{{ domain_dn }}
+olcRootPW: {{ admin_password }}
+olcDbIndex: objectClass eq
